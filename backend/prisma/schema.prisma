@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+//Entità
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+
+  sentMessages     Message[] @relation("SentMessages")
+  chatMessages ChatMessage[]
+}
+
+
+//Entità Message
+model Message {
+  id          Int      @id @default(autoincrement())
+  subject     String
+  body        String
+  provider String @default("unknown")
+  createdAt   DateTime @default(now())
+  read        Boolean  @default(false)
+  attachments Attachment[]
+  senderId    Int
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id])
+
+  recipientEmail String // ✨ Nuovo campo email come stringa
+
+}
+
+model Attachment {
+  id         Int      @id @default(autoincrement())
+  filename   String
+  mimetype   String
+  size       Int
+  filepath   String?     // opzionale, utile se salvi su disco
+  content    Bytes
+
+  message    Message  @relation(fields: [messageId], references: [id])
+  messageId  Int
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
